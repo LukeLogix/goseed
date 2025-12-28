@@ -1,0 +1,37 @@
+{
+	"App": {
+		"Name": "Spyder",
+		"Env": "local",
+		"Debug": true,
+		"Timezone": "Asia/Taipei"
+	},
+	"Database": {
+		"Enabled": true,
+		"DBName": "winner_spider",
+		"Master": {
+			"Host": "127.0.0.1",
+			"Port": 3306,
+			"Username": "root",
+			"Password": "root"
+		},
+		"Slaves": [
+			{
+				"Host": "127.0.0.1",
+				"Port": 3306,
+				"Username": "root",
+				"Password": "root"
+			}
+		]
+	},
+	"Redis": {
+		"Enabled": true,
+		"Host": "127.0.0.1",
+		"Port": 6379,
+		"Password": "",
+		"DB": 0
+	},
+	"JWT": {
+		"Secret": "yourjwtsecretkey",
+		"ExpiresIn": 3600
+	}
+}

@@ -1,4 +1,4 @@
-package internal
+package config
 
 import (
 	"fmt"
@@ -10,6 +10,7 @@ import (
 
 // BaseConfig 基础配置 (从 .env 读取)
 type BaseConfig struct {
+	AppName  string
 	AppEnv   string
 	UseEtcd  bool
 	EtcdHost string
@@ -56,6 +57,7 @@ func parseBaseConfig() BaseConfig {
 	}
 
 	return BaseConfig{
+		AppName:  os.Getenv("APP_NAME"),
 		AppEnv:   os.Getenv("APP_ENV"),
 		UseEtcd:  useEtcd,
 		EtcdHost: getEnvOrDefault("ETCD_HOST", "127.0.0.1"),
@@ -152,8 +154,8 @@ func parseSlaveConnections() []DBConnection {
 		slaves = append(slaves, DBConnection{
 			Host:     host,
 			Port:     port,
-			Username: getEnvOrDefault(prefix+"USERNAME", os.Getenv("DB_USERNAME")),
-			Password: getEnvOrDefault(prefix+"PASSWORD", os.Getenv("DB_PASSWORD")),
+			Username: getEnvOrDefault(prefix+"USERNAME", os.Getenv("DB_MASTER_USERNAME")),
+			Password: getEnvOrDefault(prefix+"PASSWORD", os.Getenv("DB_MASTER_PASSWORD")),
 		})
 	}
 

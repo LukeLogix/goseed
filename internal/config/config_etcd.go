@@ -1,4 +1,4 @@
-package internal
+package config
 
 import (
 	"context"
@@ -25,7 +25,7 @@ func loadFromEtcd(base BaseConfig) (*Config, error) {
 	}
 
 	// 2. 读取配置
-	key := fmt.Sprintf("/spider/%s", base.AppEnv)
+	key := fmt.Sprintf("/%s/%s", base.AppName, base.AppEnv)
 	config, err := fetchConfigFromEtcd(key)
 	if err != nil {
 		return nil, err

@@ -1,4 +1,4 @@
-package internal
+package config
 
 import "sync"
 
@@ -20,8 +20,8 @@ type AppConfig struct {
 
 // DatabaseConfig 数据库配置 (支持读写分离)
 type DatabaseConfig struct {
-	Master  DBConnection   `json:"Master"`  // 主库 (写)
-	Slaves  []DBConnection `json:"Slaves"`  // 从库 (读)，可配置多个
+	Master  DBConnection   `json:"Master"` // 主库 (写)
+	Slaves  []DBConnection `json:"Slaves"` // 从库 (读)，可配置多个
 	DBName  string         `json:"DBName"`
 	Enabled bool           `json:"Enabled"`
 }

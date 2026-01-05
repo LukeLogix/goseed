@@ -14,8 +14,7 @@ type Params struct {
 
 	Engine           *gin.Engine
 	HealthController *controller.HealthController
-	// 未來新增 Controller 只需在此添加
-	// UserController *controller.UserController
+	AuthController   *controller.AuthController
 }
 
 // Setup 配置所有路由和中間件
@@ -32,10 +31,24 @@ func Setup(p Params) {
 		// 健康檢查
 		v1.GET("/health", p.HealthController.Check)
 
-		// 未來新增路由
-		// setupUserRoutes(v1, p.UserController)
+		// 認證路由
+		setupAuthRoutes(v1, p.AuthController)
 	}
 
 	// 根路徑健康檢查（供負載均衡器使用）
 	p.Engine.GET("/health", p.HealthController.Check)
+}
+
+// setupAuthRoutes 配置認證相關路由
+func setupAuthRoutes(rg *gin.RouterGroup, c *controller.AuthController) {
+	auth := rg.Group("/auth")
+	{
+		// 公開路由
+		auth.POST("/register", c.Register)
+		auth.POST("/login", c.Login)
+		auth.POST("/refresh", c.RefreshToken)
+
+		// 需要認證的路由
+		auth.GET("/me", middleware.Auth(), c.Me)
+	}
 }

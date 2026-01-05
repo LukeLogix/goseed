@@ -12,6 +12,7 @@ import (
 	"winner-spider/internal/pkg/errors"
 	"winner-spider/internal/pkg/jwt"
 	"winner-spider/internal/pkg/password"
+	"winner-spider/internal/pkg/token"
 	"winner-spider/internal/repository"
 )
 
@@ -19,23 +20,26 @@ import (
 type AuthServicer interface {
 	Register(ctx context.Context, req *dto.CreateUserRequest) (*dto.LoginResponse, error)
 	Login(ctx context.Context, req *dto.LoginRequest) (*dto.LoginResponse, error)
+	Logout(ctx context.Context, accessToken string) error
 	RefreshToken(ctx context.Context, refreshToken string) (*dto.LoginResponse, error)
 	GetCurrentUser(ctx context.Context, userID uint64) (*dto.UserResponse, error)
 }
 
 // AuthService handles authentication logic
 type AuthService struct {
-	userRepo *repository.UserRepo
-	db       *gorm.DB
-	logger   *zap.Logger
+	userRepo  *repository.UserRepo
+	blacklist *token.Blacklist
+	db        *gorm.DB
+	logger    *zap.Logger
 }
 
 // NewAuthService creates a new AuthService
-func NewAuthService(userRepo *repository.UserRepo, db *gorm.DB, logger *zap.Logger) *AuthService {
+func NewAuthService(userRepo *repository.UserRepo, blacklist *token.Blacklist, db *gorm.DB, logger *zap.Logger) *AuthService {
 	return &AuthService{
-		userRepo: userRepo,
-		db:       db,
-		logger:   logger.Named("auth"),
+		userRepo:  userRepo,
+		blacklist: blacklist,
+		db:        db,
+		logger:    logger.Named("auth"),
 	}
 }
 
@@ -136,6 +140,37 @@ func (s *AuthService) Login(ctx context.Context, req *dto.LoginRequest) (*dto.Lo
 	)
 
 	return s.generateLoginResponse(user)
+}
+
+// Logout invalidates the access token by adding it to the blacklist
+func (s *AuthService) Logout(ctx context.Context, accessToken string) error {
+	// Validate and get claims to determine TTL
+	claims, err := jwt.ValidateAccessToken(accessToken)
+	if err != nil {
+		// Token is already invalid, consider logout successful
+		return nil
+	}
+
+	// Calculate remaining TTL
+	ttl := time.Until(claims.ExpiresAt.Time)
+	if ttl <= 0 {
+		// Token already expired
+		return nil
+	}
+
+	// Add to blacklist
+	if err := s.blacklist.Add(ctx, accessToken, ttl); err != nil {
+		s.logger.Error("failed to blacklist token", zap.Error(err))
+		return errors.ErrInternalServer.WithError(err)
+	}
+
+	s.logger.Info("user logged out", zap.Uint64("userId", claims.UserID))
+	return nil
+}
+
+// IsTokenBlacklisted checks if a token is blacklisted
+func (s *AuthService) IsTokenBlacklisted(ctx context.Context, token string) bool {
+	return s.blacklist.IsBlacklisted(ctx, token)
 }
 
 // RefreshToken generates new tokens from a valid refresh token

@@ -1,6 +1,8 @@
 package controller
 
 import (
+	"strings"
+
 	"github.com/gin-gonic/gin"
 
 	"winner-spider/internal/dto"
@@ -109,4 +111,29 @@ func (c *AuthController) Me(ctx *gin.Context) {
 	}
 
 	response.Success(ctx, result)
+}
+
+// Logout invalidates the current access token
+// POST /api/v1/auth/logout
+func (c *AuthController) Logout(ctx *gin.Context) {
+	// Extract token from Authorization header
+	authHeader := ctx.GetHeader("Authorization")
+	if authHeader == "" || !strings.HasPrefix(authHeader, "Bearer ") {
+		response.Error(ctx, errors.ErrTokenMissing)
+		return
+	}
+
+	token := strings.TrimPrefix(authHeader, "Bearer ")
+
+	err := c.authService.Logout(ctx.Request.Context(), token)
+	if err != nil {
+		if appErr, ok := err.(*errors.AppError); ok {
+			response.Error(ctx, appErr)
+		} else {
+			response.Error(ctx, errors.ErrInternalServer.WithError(err))
+		}
+		return
+	}
+
+	response.SuccessWithMessage(ctx, "logged out successfully", nil)
 }

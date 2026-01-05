@@ -1,6 +1,7 @@
 package middleware
 
 import (
+	"context"
 	"strings"
 
 	"github.com/gin-gonic/gin"
@@ -19,7 +20,22 @@ const (
 	UserIDKey = "userId"
 	// UserClaimsKey is the context key for JWT claims
 	UserClaimsKey = "userClaims"
+	// TokenKey is the context key for the raw token
+	TokenKey = "token"
 )
+
+// TokenBlacklistChecker is an interface for checking if a token is blacklisted
+type TokenBlacklistChecker interface {
+	IsBlacklisted(ctx context.Context, token string) bool
+}
+
+// Global blacklist checker (set during app initialization)
+var blacklistChecker TokenBlacklistChecker
+
+// SetBlacklistChecker sets the global blacklist checker
+func SetBlacklistChecker(checker TokenBlacklistChecker) {
+	blacklistChecker = checker
+}
 
 // Auth returns a middleware that validates JWT tokens
 func Auth() gin.HandlerFunc {
@@ -27,6 +43,12 @@ func Auth() gin.HandlerFunc {
 		token, extractErr := extractToken(c)
 		if extractErr != nil {
 			response.Abort(c, extractErr)
+			return
+		}
+
+		// Check blacklist if checker is configured
+		if blacklistChecker != nil && blacklistChecker.IsBlacklisted(c.Request.Context(), token) {
+			response.Abort(c, errors.ErrTokenInvalid.WithMessage("token has been revoked"))
 			return
 		}
 
@@ -43,6 +65,7 @@ func Auth() gin.HandlerFunc {
 		// Store user info in context
 		c.Set(UserIDKey, claims.UserID)
 		c.Set(UserClaimsKey, claims)
+		c.Set(TokenKey, token)
 
 		c.Next()
 	}

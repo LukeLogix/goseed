@@ -50,5 +50,6 @@ func setupAuthRoutes(rg *gin.RouterGroup, c *controller.AuthController) {
 
 		// 需要認證的路由
 		auth.GET("/me", middleware.Auth(), c.Me)
+		auth.POST("/logout", middleware.Auth(), c.Logout)
 	}
 }

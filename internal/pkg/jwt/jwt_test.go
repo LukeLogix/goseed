@@ -1,6 +1,7 @@
 package jwt
 
 import (
+	"os"
 	"testing"
 	"time"
 
@@ -10,27 +11,22 @@ import (
 	"winner-spider/internal/config"
 )
 
-func setupTestConfig() {
-	testConfig := &config.Config{
-		App: config.AppConfig{
-			Name: "test-app",
-		},
-		JWT: config.JWTConfig{
-			Secret:    "test-secret-key-for-testing-purposes-only",
-			ExpiresIn: 3600,
-		},
-	}
-	// Note: In production, use proper config initialization
-	// This is a simplified test setup
-	_ = testConfig
+func TestMain(m *testing.M) {
+	// Set up test environment variables
+	os.Setenv("JWT_SECRET", "test-secret-key-for-testing-purposes-only-32bytes!")
+	os.Setenv("APP_NAME", "test-app")
+
+	// Initialize config
+	_ = config.InitConfig("")
+
+	// Run tests
+	os.Exit(m.Run())
 }
 
 func TestGenerateToken(t *testing.T) {
-	// Skip if config not properly set up for unit tests
 	cfg := config.GetConfig()
-	if cfg == nil || cfg.JWT.Secret == "" {
-		t.Skip("JWT config not available for unit tests")
-	}
+	require.NotNil(t, cfg, "config should be initialized")
+	require.NotEmpty(t, cfg.JWT.Secret, "JWT secret should be set")
 
 	t.Run("generates valid access token", func(t *testing.T) {
 		userID := uint64(123)
@@ -50,11 +46,6 @@ func TestGenerateToken(t *testing.T) {
 }
 
 func TestValidateToken(t *testing.T) {
-	cfg := config.GetConfig()
-	if cfg == nil || cfg.JWT.Secret == "" {
-		t.Skip("JWT config not available for unit tests")
-	}
-
 	t.Run("validates valid token", func(t *testing.T) {
 		userID := uint64(789)
 		token, err := GenerateToken(userID, TokenTypeAccess, 3600)
@@ -75,11 +66,6 @@ func TestValidateToken(t *testing.T) {
 }
 
 func TestValidateAccessToken(t *testing.T) {
-	cfg := config.GetConfig()
-	if cfg == nil || cfg.JWT.Secret == "" {
-		t.Skip("JWT config not available for unit tests")
-	}
-
 	t.Run("validates access token", func(t *testing.T) {
 		userID := uint64(100)
 		token, err := GenerateToken(userID, TokenTypeAccess, 3600)
@@ -103,11 +89,6 @@ func TestValidateAccessToken(t *testing.T) {
 }
 
 func TestValidateRefreshToken(t *testing.T) {
-	cfg := config.GetConfig()
-	if cfg == nil || cfg.JWT.Secret == "" {
-		t.Skip("JWT config not available for unit tests")
-	}
-
 	t.Run("validates refresh token", func(t *testing.T) {
 		userID := uint64(200)
 		token, err := GenerateToken(userID, TokenTypeRefresh, 86400)
@@ -131,11 +112,6 @@ func TestValidateRefreshToken(t *testing.T) {
 }
 
 func TestTokenExpiration(t *testing.T) {
-	cfg := config.GetConfig()
-	if cfg == nil || cfg.JWT.Secret == "" {
-		t.Skip("JWT config not available for unit tests")
-	}
-
 	t.Run("token expires after specified duration", func(t *testing.T) {
 		// Generate a token that expires in 1 second
 		userID := uint64(300)

@@ -1,6 +1,24 @@
 # Winner Spider - Makefile
 
 # =====================
+# Build
+# =====================
+
+# 编译迁移辅助工具
+bin/migrate-helper: cmd/migrate/main.go internal/config/*.go internal/database/*.go
+	@mkdir -p bin
+	go build -o bin/migrate-helper cmd/migrate/main.go
+
+# 编译所有工具
+.PHONY: build-tools
+build-tools: bin/migrate-helper
+
+# 清理编译产物
+.PHONY: clean
+clean:
+	rm -rf bin/
+
+# =====================
 # Database Migration
 # =====================
 
@@ -9,37 +27,40 @@
 install-migrate:
 	go install -tags 'mysql' github.com/golang-migrate/migrate/v4/cmd/migrate@latest
 
-# 创建新迁移文件
+# 创建新迁移文件 (格式: yyyymmddhhiiss001_name)
 .PHONY: migrate-create
 migrate-create:
 	@read -p "迁移名称: " name; \
-	migrate create -ext sql -dir migrations -seq $$name
+	timestamp=$$(date +%Y%m%d%H%M%S)001; \
+	touch "migrations/$${timestamp}_$${name}.up.sql" "migrations/$${timestamp}_$${name}.down.sql"; \
+	echo "Created: migrations/$${timestamp}_$${name}.up.sql"; \
+	echo "Created: migrations/$${timestamp}_$${name}.down.sql"
 
 # 执行所有待处理迁移
 .PHONY: migrate-up
-migrate-up:
-	migrate -path migrations -database "$$(go run cmd/migrate/main.go --url)" up
+migrate-up: bin/migrate-helper
+	migrate -path migrations -database "$$(./bin/migrate-helper --url)" up
 
 # 回滚上一个迁移
 .PHONY: migrate-down
-migrate-down:
-	migrate -path migrations -database "$$(go run cmd/migrate/main.go --url)" down 1
+migrate-down: bin/migrate-helper
+	migrate -path migrations -database "$$(./bin/migrate-helper --url)" down 1
 
 # 回滚所有迁移
 .PHONY: migrate-reset
-migrate-reset:
-	migrate -path migrations -database "$$(go run cmd/migrate/main.go --url)" down
+migrate-reset: bin/migrate-helper
+	migrate -path migrations -database "$$(./bin/migrate-helper --url)" down
 
 # 查看当前版本
 .PHONY: migrate-version
-migrate-version:
-	migrate -path migrations -database "$$(go run cmd/migrate/main.go --url)" version
+migrate-version: bin/migrate-helper
+	migrate -path migrations -database "$$(./bin/migrate-helper --url)" version
 
 # 强制设置版本（恢复用）
 .PHONY: migrate-force
-migrate-force:
+migrate-force: bin/migrate-helper
 	@read -p "版本号: " version; \
-	migrate -path migrations -database "$$(go run cmd/migrate/main.go --url)" force $$version
+	migrate -path migrations -database "$$(./bin/migrate-helper --url)" force $$version
 
 # =====================
 # ETCD Configuration

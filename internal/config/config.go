@@ -2,15 +2,16 @@ package config
 
 import "sync"
 
-// Config 应用配置结构体
+// Config 應用配置結構體
 type Config struct {
 	App      AppConfig      `json:"App"`
+	HTTP     HTTPConfig     `json:"HTTP"`
 	Database DatabaseConfig `json:"Database"`
 	Redis    RedisConfig    `json:"Redis"`
 	JWT      JWTConfig      `json:"JWT"`
 }
 
-// AppConfig 应用基础配置
+// AppConfig 應用基礎配置
 type AppConfig struct {
 	Name     string `json:"Name"`
 	Env      string `json:"Env"`
@@ -18,15 +19,23 @@ type AppConfig struct {
 	Timezone string `json:"Timezone"`
 }
 
-// DatabaseConfig 数据库配置 (支持读写分离)
+// HTTPConfig HTTP 服務器配置
+type HTTPConfig struct {
+	Port         int `json:"Port"`
+	ReadTimeout  int `json:"ReadTimeout"`  // 秒
+	WriteTimeout int `json:"WriteTimeout"` // 秒
+	IdleTimeout  int `json:"IdleTimeout"`  // 秒
+}
+
+// DatabaseConfig 數據庫配置（支持讀寫分離）
 type DatabaseConfig struct {
-	Master  DBConnection   `json:"Master"` // 主库 (写)
-	Slaves  []DBConnection `json:"Slaves"` // 从库 (读)，可配置多个
+	Master  DBConnection   `json:"Master"` // 主庫（寫）
+	Slaves  []DBConnection `json:"Slaves"` // 從庫（讀），可配置多個
 	DBName  string         `json:"DBName"`
 	Enabled bool           `json:"Enabled"`
 }
 
-// DBConnection 数据库连接配置
+// DBConnection 數據庫連接配置
 type DBConnection struct {
 	Host     string `json:"Host"`
 	Port     int    `json:"Port"`
@@ -49,20 +58,20 @@ type JWTConfig struct {
 	ExpiresIn int    `json:"ExpiresIn"`
 }
 
-// 全局配置 (支持热更新的并发安全读取)
+// 全局配置（支持熱更新的並發安全讀取）
 var (
 	cfg   *Config
 	cfgMu sync.RWMutex
 )
 
-// GetConfig 获取当前配置 (并发安全)
+// GetConfig 獲取當前配置（並發安全）
 func GetConfig() *Config {
 	cfgMu.RLock()
 	defer cfgMu.RUnlock()
 	return cfg
 }
 
-// setConfig 设置配置 (内部使用)
+// setConfig 設置配置（內部使用）
 func setConfig(c *Config) {
 	cfgMu.Lock()
 	defer cfgMu.Unlock()

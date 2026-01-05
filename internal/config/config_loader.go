@@ -4,11 +4,34 @@ import (
 	"fmt"
 	"os"
 	"strconv"
-
-	"github.com/joho/godotenv"
+	"strings"
 )
 
-// BaseConfig 基础配置 (从 .env 读取)
+// InitConfig 初始化配置
+// etcdAddr: ETCD 地址 (例如 "127.0.0.1:2379")，為空則使用本地默認配置
+// 優先級：ETCD > 環境變量 > 默認值
+func InitConfig(etcdAddr string) error {
+	var cfg *Config
+	var err error
+
+	if etcdAddr != "" {
+		// 從 ETCD 加載配置
+		cfg, err = loadFromEtcd(parseBaseConfigFromAddr(etcdAddr))
+		if err != nil {
+			// ETCD 加載失敗，回退到環境變量 + 默認值
+			fmt.Printf("警告: ETCD 加載失敗 (%v)，使用環境變量和默認值\n", err)
+			cfg = loadFromEnvWithDefaults()
+		}
+	} else {
+		// 直接從環境變量 + 默認值加載
+		cfg = loadFromEnvWithDefaults()
+	}
+
+	setConfig(cfg)
+	return nil
+}
+
+// BaseConfig 基礎配置（用於 ETCD 連接）
 type BaseConfig struct {
 	AppName  string
 	AppEnv   string
@@ -17,125 +40,92 @@ type BaseConfig struct {
 	EtcdPort int
 }
 
-// InitConfig 初始化配置
-// 返回 error 由调用方 (main) 处理
-func InitConfig() error {
-	// 1. 加载 .env 文件
-	if err := godotenv.Load(); err != nil {
-		return fmt.Errorf("failed to load .env: %w", err)
-	}
+// parseBaseConfigFromAddr 從地址字符串解析基礎配置
+// addr 格式: "host:port" (例如 "127.0.0.1:2379")
+func parseBaseConfigFromAddr(addr string) BaseConfig {
+	host := DefaultETCDHost
+	port := DefaultETCDPort
 
-	// 2. 解析基础配置
-	base := parseBaseConfig()
-
-	// 3. 根据 ETCD 开关决定配置来源
-	var config *Config
-	var err error
-
-	if base.UseEtcd {
-		config, err = loadFromEtcd(base)
-		if err != nil {
-			return fmt.Errorf("failed to load config from etcd: %w", err)
+	// 解析 host:port 格式
+	if parts := strings.Split(addr, ":"); len(parts) == 2 {
+		host = parts[0]
+		if p, err := strconv.Atoi(parts[1]); err == nil {
+			port = p
 		}
-	} else {
-		config, err = loadFromEnvFile(base.AppEnv)
-		if err != nil {
-			return fmt.Errorf("failed to load config from env file: %w", err)
-		}
-	}
-
-	setConfig(config)
-	return nil
-}
-
-// parseBaseConfig 解析基础配置
-func parseBaseConfig() BaseConfig {
-	useEtcd, _ := strconv.ParseBool(os.Getenv("ETCD"))
-	etcdPort, _ := strconv.Atoi(os.Getenv("ETCD_PORT"))
-	if etcdPort == 0 {
-		etcdPort = 2379
+	} else if len(parts) == 1 {
+		// 只有 host，使用默認 port
+		host = parts[0]
 	}
 
 	return BaseConfig{
-		AppName:  os.Getenv("APP_NAME"),
-		AppEnv:   os.Getenv("APP_ENV"),
-		UseEtcd:  useEtcd,
-		EtcdHost: getEnvOrDefault("ETCD_HOST", "127.0.0.1"),
-		EtcdPort: etcdPort,
+		AppName:  getEnvOrDefault("APP_NAME", DefaultAppName),
+		AppEnv:   getEnvOrDefault("APP_ENV", DefaultAppEnv),
+		UseEtcd:  true,
+		EtcdHost: host,
+		EtcdPort: port,
 	}
 }
 
-// loadFromEnvFile 从环境变量文件加载配置
-func loadFromEnvFile(appEnv string) (*Config, error) {
-	// 加载对应环境的配置文件 (覆盖已有值)
-	envFile := ".env." + appEnv
-	if err := godotenv.Overload(envFile); err != nil {
-		return nil, fmt.Errorf("failed to load %s: %w", envFile, err)
-	}
-	return parseEnvToConfig()
-}
-
-// parseEnvToConfig 将环境变量解析为 Config 结构体
-func parseEnvToConfig() (*Config, error) {
-	redisPort, _ := strconv.Atoi(os.Getenv("REDIS_PORT"))
-	redisDB, _ := strconv.Atoi(os.Getenv("REDIS_DB"))
-	jwtExpires, _ := strconv.Atoi(os.Getenv("JWT_EXPIRES_IN"))
+// loadFromEnvWithDefaults 從環境變量加載配置，缺失時使用默認值
+func loadFromEnvWithDefaults() *Config {
 	debug, _ := strconv.ParseBool(os.Getenv("APP_DEBUG"))
 	mysqlEnabled, _ := strconv.ParseBool(os.Getenv("MYSQL"))
 	redisEnabled, _ := strconv.ParseBool(os.Getenv("REDIS"))
 
-	// 处理 Redis 密码 (null 字符串视为空)
+	// 處理 Redis 密碼（null 字符串視為空）
 	redisPassword := os.Getenv("REDIS_PASSWORD")
 	if redisPassword == "null" {
 		redisPassword = ""
 	}
 
-	config := &Config{
+	return &Config{
 		App: AppConfig{
-			Name:     os.Getenv("APP_NAME"),
-			Env:      os.Getenv("APP_ENV"),
+			Name:     getEnvOrDefault("APP_NAME", DefaultAppName),
+			Env:      getEnvOrDefault("APP_ENV", DefaultAppEnv),
 			Debug:    debug,
-			Timezone: os.Getenv("TIMEZONE"),
+			Timezone: getEnvOrDefault("TIMEZONE", DefaultTimezone),
+		},
+		HTTP: HTTPConfig{
+			Port:         getEnvInt("HTTP_PORT", DefaultHTTPPort),
+			ReadTimeout:  getEnvInt("HTTP_READ_TIMEOUT", DefaultHTTPReadTimeout),
+			WriteTimeout: getEnvInt("HTTP_WRITE_TIMEOUT", DefaultHTTPWriteTimeout),
+			IdleTimeout:  getEnvInt("HTTP_IDLE_TIMEOUT", DefaultHTTPIdleTimeout),
 		},
 		Database: parseDatabaseConfig(mysqlEnabled),
 		Redis: RedisConfig{
-			Host:     os.Getenv("REDIS_HOST"),
-			Port:     redisPort,
+			Host:     getEnvOrDefault("REDIS_HOST", DefaultRedisHost),
+			Port:     getEnvInt("REDIS_PORT", DefaultRedisPort),
 			Password: redisPassword,
-			DB:       redisDB,
+			DB:       getEnvInt("REDIS_DB", DefaultRedisDB),
 			Enabled:  redisEnabled,
 		},
 		JWT: JWTConfig{
 			Secret:    os.Getenv("JWT_SECRET"),
-			ExpiresIn: jwtExpires,
+			ExpiresIn: getEnvInt("JWT_EXPIRES_IN", DefaultJWTExpiresIn),
 		},
 	}
-
-	return config, nil
 }
 
-// parseDatabaseConfig 解析数据库配置 (支持读写分离)
+// parseDatabaseConfig 解析數據庫配置（支持讀寫分離）
 func parseDatabaseConfig(enabled bool) DatabaseConfig {
-	masterPort, _ := strconv.Atoi(getEnvOrDefault("DB_MASTER_PORT", os.Getenv("DB_PORT")))
-
 	dbConfig := DatabaseConfig{
 		Master: DBConnection{
-			Host:     getEnvOrDefault("DB_MASTER_HOST", os.Getenv("DB_HOST")),
-			Port:     masterPort,
-			Username: getEnvOrDefault("DB_MASTER_USERNAME", os.Getenv("DB_USERNAME")),
+			Host:     getEnvOrDefault("DB_MASTER_HOST", getEnvOrDefault("DB_HOST", DefaultDBHost)),
+			Port:     getEnvInt("DB_MASTER_PORT", getEnvInt("DB_PORT", DefaultDBPort)),
+			Username: getEnvOrDefault("DB_MASTER_USERNAME", getEnvOrDefault("DB_USERNAME", DefaultDBUsername)),
 			Password: getEnvOrDefault("DB_MASTER_PASSWORD", os.Getenv("DB_PASSWORD")),
 		},
-		DBName:  os.Getenv("DB_NAME"),
+		DBName:  getEnvOrDefault("DB_NAME", DefaultDBName),
 		Enabled: enabled,
 	}
 
-	// 解析从库配置 (支持多个从库: DB_SLAVE_1_HOST, DB_SLAVE_2_HOST, ...)
+	// 解析從庫配置（支持多個從庫: DB_SLAVE_1_HOST, DB_SLAVE_2_HOST, ...）
 	dbConfig.Slaves = parseSlaveConnections()
 
 	return dbConfig
 }
 
-// parseSlaveConnections 解析从库连接配置
+// parseSlaveConnections 解析從庫連接配置
 func parseSlaveConnections() []DBConnection {
 	var slaves []DBConnection
 
@@ -143,17 +133,12 @@ func parseSlaveConnections() []DBConnection {
 		prefix := fmt.Sprintf("DB_SLAVE_%d_", i)
 		host := os.Getenv(prefix + "HOST")
 		if host == "" {
-			break // 没有更多从库配置
-		}
-
-		port, _ := strconv.Atoi(os.Getenv(prefix + "PORT"))
-		if port == 0 {
-			port = 3306
+			break // 沒有更多從庫配置
 		}
 
 		slaves = append(slaves, DBConnection{
 			Host:     host,
-			Port:     port,
+			Port:     getEnvInt(prefix+"PORT", DefaultDBPort),
 			Username: getEnvOrDefault(prefix+"USERNAME", os.Getenv("DB_MASTER_USERNAME")),
 			Password: getEnvOrDefault(prefix+"PASSWORD", os.Getenv("DB_MASTER_PASSWORD")),
 		})
@@ -162,10 +147,20 @@ func parseSlaveConnections() []DBConnection {
 	return slaves
 }
 
-// getEnvOrDefault 获取环境变量，如果不存在则返回默认值
+// getEnvOrDefault 獲取環境變量，如果不存在則返回默認值
 func getEnvOrDefault(key, defaultVal string) string {
 	if val := os.Getenv(key); val != "" {
 		return val
+	}
+	return defaultVal
+}
+
+// getEnvInt 獲取環境變量並轉為整數，如果不存在或解析失敗則返回默認值
+func getEnvInt(key string, defaultVal int) int {
+	if val := os.Getenv(key); val != "" {
+		if intVal, err := strconv.Atoi(val); err == nil {
+			return intVal
+		}
 	}
 	return defaultVal
 }

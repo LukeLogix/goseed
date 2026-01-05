@@ -1,1 +1,16 @@
-.env
+# 編譯產物
+bin/
+*.exe
+
+# IDE
+.idea/
+.vscode/
+*.swp
+
+# 系統檔案
+.DS_Store
+Thumbs.db
+
+# 測試覆蓋率
+coverage.out
+coverage.html

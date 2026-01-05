@@ -3,39 +3,25 @@ package main
 import (
 	"fmt"
 	"os"
-	"os/signal"
-	"syscall"
 
-	"winner-spider/internal/config"
-	"winner-spider/internal/database"
+	"winner-spider/internal/app"
 )
 
+// 使用方式：
+//
+//	go run ./cmd/main.go                    # 本地開發模式，使用默認值
+//	go run ./cmd/main.go 127.0.0.1:2379     # 連接 ETCD 配置中心
+//	./spider 192.168.1.100:2379             # 生產環境部署
 func main() {
-	defer func() {
-		if r := recover(); r != nil {
-			fmt.Println("捕獲到 panic:", r)
-		}
-	}()
-	defer fmt.Println("Goodbye")
+	var etcdAddr string
 
-	// 初始化配置
-	if err := config.InitConfig(); err != nil {
-		fmt.Printf("配置初始化失敗: %v\n", err)
-		os.Exit(1)
-	}
-	defer config.CloseEtcd()
-
-	// 初始化数据库连接
-	if err := database.Init(); err != nil {
-		fmt.Printf("数据库初始化失败: %v\n", err)
-		os.Exit(1)
+	// 解析命令行參數
+	if len(os.Args) > 1 {
+		etcdAddr = os.Args[1]
+		fmt.Printf("使用 ETCD 配置中心: %s\n", etcdAddr)
+	} else {
+		fmt.Println("未指定 ETCD 地址，使用本地默認配置")
 	}
 
-	// 使用配置示例
-	cfg := config.GetConfig()
-	fmt.Printf("App: %s, Env: %s, Debug: %v\n", cfg.App.Name, cfg.App.Env, cfg.App.Debug)
-
-	sigs := make(chan os.Signal, 1)
-	signal.Notify(sigs, syscall.SIGINT, syscall.SIGTERM)
-	<-sigs // 阻塞直到收到結束信號
+	app.New(etcdAddr).Run()
 }

@@ -6,6 +6,7 @@ import (
 
 	"winner-spider/internal/config"
 	"winner-spider/internal/pkg/logger"
+	"winner-spider/internal/pkg/validator"
 )
 
 // provideConfig 加載並提供配置
@@ -27,5 +28,9 @@ func provideGinEngine(cfg *config.Config) *gin.Engine {
 	if cfg.App.Env == "production" {
 		gin.SetMode(gin.ReleaseMode)
 	}
+
+	// Initialize custom validators
+	validator.Init()
+
 	return gin.New()
 }

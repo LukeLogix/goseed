@@ -19,6 +19,38 @@ clean:
 	rm -rf bin/
 
 # =====================
+# Testing
+# =====================
+
+# 运行所有测试
+.PHONY: test
+test:
+	go test -v ./...
+
+# 运行测试并生成覆盖率报告
+.PHONY: test-coverage
+test-coverage:
+	go test -v -coverprofile=coverage.out ./...
+	go tool cover -html=coverage.out -o coverage.html
+	@echo "Coverage report generated: coverage.html"
+
+# 运行测试 (简短输出)
+.PHONY: test-short
+test-short:
+	go test ./...
+
+# 运行特定包的测试
+.PHONY: test-pkg
+test-pkg:
+	@read -p "Package path (e.g. ./internal/service): " pkg; \
+	go test -v $$pkg
+
+# 运行测试并显示竞态检测
+.PHONY: test-race
+test-race:
+	go test -race -v ./...
+
+# =====================
 # Database Migration
 # =====================
 

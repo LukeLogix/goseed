@@ -6,4 +6,5 @@ import "go.uber.org/fx"
 var Module = fx.Module("controller",
 	fx.Provide(NewHealthController),
 	fx.Provide(NewAuthController),
+	fx.Provide(NewOAuthController),
 )

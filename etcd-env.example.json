@@ -33,5 +33,20 @@
 	"JWT": {
 		"Secret": "yourjwtsecretkey",
 		"ExpiresIn": 3600
+	},
+	"OAuth": {
+		"FrontendCallbackURL": "http://localhost:5173/oauth/callback",
+		"Google": {
+			"Enabled": true,
+			"ClientID": "your-google-client-id.apps.googleusercontent.com",
+			"ClientSecret": "your-google-client-secret",
+			"RedirectURL": "http://localhost:8080/api/v1/oauth/google/callback"
+		},
+		"Line": {
+			"Enabled": true,
+			"ClientID": "your-line-channel-id",
+			"ClientSecret": "your-line-channel-secret",
+			"RedirectURL": "http://localhost:8080/api/v1/oauth/line/callback"
+		}
 	}
 }

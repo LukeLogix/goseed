@@ -15,6 +15,7 @@ type Params struct {
 	Engine           *gin.Engine
 	HealthController *controller.HealthController
 	AuthController   *controller.AuthController
+	OAuthController  *controller.OAuthController
 }
 
 // Setup 配置所有路由和中間件
@@ -33,6 +34,9 @@ func Setup(p Params) {
 
 		// 認證路由
 		setupAuthRoutes(v1, p.AuthController)
+
+		// OAuth 路由
+		setupOAuthRoutes(v1, p.OAuthController)
 	}
 
 	// 根路徑健康檢查（供負載均衡器使用）
@@ -51,5 +55,20 @@ func setupAuthRoutes(rg *gin.RouterGroup, c *controller.AuthController) {
 		// 需要認證的路由
 		auth.GET("/me", middleware.Auth(), c.Me)
 		auth.POST("/logout", middleware.Auth(), c.Logout)
+	}
+}
+
+// setupOAuthRoutes 配置 OAuth 相關路由
+func setupOAuthRoutes(rg *gin.RouterGroup, c *controller.OAuthController) {
+	oauth := rg.Group("/oauth")
+	{
+		// 公開路由 - OAuth 登入流程
+		oauth.GET("/:provider/authorize", c.Authorize)
+		oauth.GET("/:provider/callback", c.Callback)
+
+		// 需要認證的路由 - OAuth 帳號管理
+		oauth.POST("/:provider/link", middleware.Auth(), c.Link)
+		oauth.DELETE("/:provider/unlink", middleware.Auth(), c.Unlink)
+		oauth.GET("/accounts", middleware.Auth(), c.ListAccounts)
 	}
 }

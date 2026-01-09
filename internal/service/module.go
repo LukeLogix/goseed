@@ -23,5 +23,6 @@ var Module = fx.Module("service",
 	fx.Provide(NewHealthService),
 	fx.Provide(NewTokenBlacklist),
 	fx.Provide(NewAuthService),
+	fx.Provide(NewOAuthService),
 	fx.Invoke(RegisterBlacklistChecker),
 )

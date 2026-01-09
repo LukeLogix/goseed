@@ -9,6 +9,7 @@ type Config struct {
 	Database DatabaseConfig `json:"Database"`
 	Redis    RedisConfig    `json:"Redis"`
 	JWT      JWTConfig      `json:"JWT"`
+	OAuth    OAuthConfig    `json:"OAuth"`
 }
 
 // AppConfig 應用基礎配置
@@ -56,6 +57,21 @@ type RedisConfig struct {
 type JWTConfig struct {
 	Secret    string `json:"Secret"`
 	ExpiresIn int    `json:"ExpiresIn"`
+}
+
+// OAuthConfig OAuth 配置
+type OAuthConfig struct {
+	Google              OAuthProviderConfig `json:"Google"`
+	Line                OAuthProviderConfig `json:"Line"`
+	FrontendCallbackURL string              `json:"FrontendCallbackURL"` // e.g., "https://app.example.com/oauth/callback"
+}
+
+// OAuthProviderConfig OAuth 提供商配置
+type OAuthProviderConfig struct {
+	ClientID     string `json:"ClientID"`
+	ClientSecret string `json:"ClientSecret"`
+	RedirectURL  string `json:"RedirectURL"` // Backend callback URL
+	Enabled      bool   `json:"Enabled"`
 }
 
 // 全局配置（支持熱更新的並發安全讀取）

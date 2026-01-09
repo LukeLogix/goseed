@@ -93,6 +93,18 @@ var (
 	ErrDBDuplicate  = NewAppError(4004, "duplicate entry", http.StatusConflict)
 )
 
+// 預定義 OAuth 錯誤 (5xxx)
+var (
+	ErrOAuthProviderNotSupported = NewAppError(5001, "OAuth provider not supported", http.StatusBadRequest)
+	ErrOAuthStateMismatch        = NewAppError(5002, "OAuth state mismatch", http.StatusBadRequest)
+	ErrOAuthStateExpired         = NewAppError(5003, "OAuth state expired", http.StatusBadRequest)
+	ErrOAuthCodeExchange         = NewAppError(5004, "failed to exchange OAuth code", http.StatusBadGateway)
+	ErrOAuthUserInfo             = NewAppError(5005, "failed to get user info from OAuth provider", http.StatusBadGateway)
+	ErrOAuthAccountAlreadyLinked = NewAppError(5006, "OAuth account already linked to another user", http.StatusConflict)
+	ErrOAuthAccountNotFound      = NewAppError(5007, "OAuth account not found", http.StatusNotFound)
+	ErrOAuthProviderDisabled     = NewAppError(5008, "OAuth provider is disabled", http.StatusServiceUnavailable)
+)
+
 // Is 檢查目標錯誤是否為具有相同代碼的 AppError
 func Is(err error, target *AppError) bool {
 	if appErr, ok := err.(*AppError); ok {

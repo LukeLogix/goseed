@@ -255,7 +255,9 @@ func ProvideDB() fx.Option {
 // Module exports the database module
 var Module = fx.Module("database",
 	fx.Provide(NewGormDB),
+	fx.Provide(NewRedisClient),
 	fx.Invoke(RegisterGormLifecycle),
+	fx.Invoke(RegisterRedisLifecycle),
 )
 
 // GetDB returns the GORM database instance (for health checks and utilities)

@@ -4,6 +4,9 @@ import (
 	"go.uber.org/fx"
 
 	"winner-spider/internal/controller"
+	"winner-spider/internal/database"
+	"winner-spider/internal/pkg/oauth"
+	"winner-spider/internal/repository"
 	"winner-spider/internal/service"
 )
 
@@ -24,10 +27,14 @@ func New(etcdAddr string) *fx.App {
 			provideHTTPServer,
 		),
 
+		// 數據層
+		database.Module,
+		repository.Module,
+
 		// 業務模組
+		oauth.Module,
 		controller.Module,
 		service.Module,
-		// repository.Module,  // 未來擴展
 
 		// 啟動服務
 		fx.Invoke(registerRoutes),

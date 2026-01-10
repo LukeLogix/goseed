@@ -10,9 +10,9 @@ import (
 	"go.uber.org/fx"
 	"go.uber.org/zap"
 
-	"winner-spider/internal/config"
-	"winner-spider/internal/pkg/logger"
-	"winner-spider/internal/router"
+	"goseed/internal/config"
+	"goseed/internal/pkg/logger"
+	"goseed/internal/router"
 )
 
 // HTTPServerParams 是 HTTP Server 的依賴參數

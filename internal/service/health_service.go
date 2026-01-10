@@ -7,9 +7,9 @@ import (
 
 	"github.com/redis/go-redis/v9"
 
-	"winner-spider/internal/config"
-	"winner-spider/internal/database"
-	"winner-spider/internal/dto"
+	"goseed/internal/config"
+	"goseed/internal/database"
+	"goseed/internal/dto"
 )
 
 // HealthService 提供健康檢查功能

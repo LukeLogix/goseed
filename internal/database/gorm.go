@@ -12,9 +12,9 @@ import (
 	gormlogger "gorm.io/gorm/logger"
 	"gorm.io/plugin/dbresolver"
 
-	"winner-spider/internal/config"
-	"winner-spider/internal/model"
-	"winner-spider/internal/pkg/logger"
+	"goseed/internal/config"
+	"goseed/internal/model"
+	"goseed/internal/pkg/logger"
 )
 
 // GormParams contains dependencies for GORM initialization
@@ -155,10 +155,10 @@ func CloseDB(db *gorm.DB, log *zap.Logger) error {
 
 // gormZapLogger adapts zap logger for GORM
 type gormZapLogger struct {
-	log                   *zap.Logger
-	SlowThreshold         time.Duration
-	IgnoreRecordNotFound  bool
-	LogLevel              gormlogger.LogLevel
+	log                  *zap.Logger
+	SlowThreshold        time.Duration
+	IgnoreRecordNotFound bool
+	LogLevel             gormlogger.LogLevel
 }
 
 func newGormLogger(debug bool, log *zap.Logger) gormlogger.Interface {

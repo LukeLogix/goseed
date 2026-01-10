@@ -3,11 +3,11 @@ package app
 import (
 	"go.uber.org/fx"
 
-	"winner-spider/internal/controller"
-	"winner-spider/internal/database"
-	"winner-spider/internal/pkg/oauth"
-	"winner-spider/internal/repository"
-	"winner-spider/internal/service"
+	"goseed/internal/controller"
+	"goseed/internal/database"
+	"goseed/internal/pkg/oauth"
+	"goseed/internal/repository"
+	"goseed/internal/service"
 )
 
 // New 創建新的 fx 應用程序

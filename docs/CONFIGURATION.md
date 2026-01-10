@@ -29,7 +29,7 @@ APP_ENV=production HTTP_PORT=3000 ./spider
 
 | 變量 | 說明 | 類型 | 默認值 |
 |------|------|------|--------|
-| `APP_NAME` | 應用名稱，用於 ETCD 路徑 | string | `winner-spider` |
+| `APP_NAME` | 應用名稱，用於 ETCD 路徑 | string | `goseed` |
 | `APP_ENV` | 運行環境 (local/development/staging/production) | string | `local` |
 | `APP_DEBUG` | 調試模式，啟用詳細日誌 | bool | `false` |
 | `TIMEZONE` | 應用時區 | string | `Asia/Taipei` |
@@ -159,7 +159,7 @@ CMD ["./spider", "etcd:2379"]
 ```yaml
 services:
   app:
-    image: winner-spider
+    image: goseed
     environment:
       - APP_ENV=production
       - MYSQL=true
@@ -179,7 +179,7 @@ services:
 ```json
 {
   "App": {
-    "Name": "winner-spider",
+    "Name": "goseed",
     "Env": "production",
     "Debug": false,
     "Timezone": "Asia/Taipei"

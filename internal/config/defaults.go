@@ -19,7 +19,7 @@ const (
 
 	// DefaultAppName 應用名稱，用於 ETCD 配置路徑
 	// 環境變量: APP_NAME
-	DefaultAppName = "winner-spider"
+	DefaultAppName = "goseed"
 
 	// DefaultAppEnv 運行環境 (local/development/staging/production)
 	// 環境變量: APP_ENV

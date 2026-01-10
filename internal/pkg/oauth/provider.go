@@ -5,7 +5,7 @@ import (
 
 	"golang.org/x/oauth2"
 
-	"winner-spider/internal/model"
+	"goseed/internal/model"
 )
 
 // UserInfo 表示從 OAuth 提供商獲取的用戶資訊

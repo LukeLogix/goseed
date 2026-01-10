@@ -5,10 +5,11 @@ import (
 	"fmt"
 	"time"
 
+	"goseed/internal/config"
+
 	"github.com/redis/go-redis/v9"
 	"go.uber.org/fx"
 	"go.uber.org/zap"
-	"winner-spider/internal/config"
 )
 
 // GetRedisClient 返回 Redis 客户端

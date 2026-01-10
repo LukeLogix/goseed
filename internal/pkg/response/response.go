@@ -5,8 +5,8 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	"winner-spider/internal/dto"
-	"winner-spider/internal/pkg/errors"
+	"goseed/internal/dto"
+	"goseed/internal/pkg/errors"
 )
 
 // Success 發送成功響應

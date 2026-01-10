@@ -1,4 +1,4 @@
-module winner-spider
+module goseed
 
 go 1.25.5
 

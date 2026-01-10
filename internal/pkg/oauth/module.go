@@ -5,7 +5,7 @@ import (
 	"go.uber.org/fx"
 	"go.uber.org/zap"
 
-	"winner-spider/internal/config"
+	"goseed/internal/config"
 )
 
 // Module 為 fx 提供 OAuth 相關依賴

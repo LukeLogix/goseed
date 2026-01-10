@@ -6,9 +6,9 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	"winner-spider/internal/pkg/errors"
-	"winner-spider/internal/pkg/jwt"
-	"winner-spider/internal/pkg/response"
+	"goseed/internal/pkg/errors"
+	"goseed/internal/pkg/jwt"
+	"goseed/internal/pkg/response"
 )
 
 const (

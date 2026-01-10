@@ -4,7 +4,7 @@
 建立一個可靠、可擴充的網路爬蟲，收集並整理公開網站資料，供後續分析使用。
 
 ## Tech Stack
-- Go (go.mod: module `winner-spider`, Go 1.25.5)
+- Go (go.mod: module `goseed`, Go 1.25.5)
 - 標準庫 HTTP client 與 context（連線與取消）
 - MySQL（資料儲存）
 

@@ -5,7 +5,7 @@ import (
 
 	"gorm.io/gorm"
 
-	"winner-spider/internal/model"
+	"goseed/internal/model"
 )
 
 // UserRepoer defines the interface for user repository operations

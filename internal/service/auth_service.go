@@ -7,13 +7,13 @@ import (
 	"go.uber.org/zap"
 	"gorm.io/gorm"
 
-	"winner-spider/internal/dto"
-	"winner-spider/internal/model"
-	"winner-spider/internal/pkg/errors"
-	"winner-spider/internal/pkg/jwt"
-	"winner-spider/internal/pkg/password"
-	"winner-spider/internal/pkg/token"
-	"winner-spider/internal/repository"
+	"goseed/internal/dto"
+	"goseed/internal/model"
+	"goseed/internal/pkg/errors"
+	"goseed/internal/pkg/jwt"
+	"goseed/internal/pkg/password"
+	"goseed/internal/pkg/token"
+	"goseed/internal/repository"
 )
 
 // AuthServicer defines the interface for authentication operations

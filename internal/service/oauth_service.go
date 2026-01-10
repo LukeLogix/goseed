@@ -8,13 +8,13 @@ import (
 	"golang.org/x/oauth2"
 	"gorm.io/gorm"
 
-	"winner-spider/internal/config"
-	"winner-spider/internal/dto"
-	"winner-spider/internal/model"
-	"winner-spider/internal/pkg/errors"
-	"winner-spider/internal/pkg/jwt"
-	oauthpkg "winner-spider/internal/pkg/oauth"
-	"winner-spider/internal/repository"
+	"goseed/internal/config"
+	"goseed/internal/dto"
+	"goseed/internal/model"
+	"goseed/internal/pkg/errors"
+	"goseed/internal/pkg/jwt"
+	oauthpkg "goseed/internal/pkg/oauth"
+	"goseed/internal/repository"
 )
 
 // OAuthServicer defines the interface for OAuth operations
@@ -192,12 +192,12 @@ func (s *OAuthService) LinkAccount(ctx context.Context, userID uint64, provider 
 
 	// Create new OAuth account link
 	oauthAccount := &model.OAuthAccount{
-		UserID:         userID,
-		Provider:       provider,
-		ProviderUserID: userInfo.ID,
-		ProviderEmail:  stringPtr(userInfo.Email),
-		ProviderName:   stringPtr(userInfo.Name),
-		ProviderAvatar: stringPtr(userInfo.AvatarURL),
+		UserID:          userID,
+		Provider:        provider,
+		ProviderUserID:  userInfo.ID,
+		ProviderEmail:   stringPtr(userInfo.Email),
+		ProviderName:    stringPtr(userInfo.Name),
+		ProviderAvatar:  stringPtr(userInfo.AvatarURL),
 		ProviderDataRaw: userInfo.Raw,
 	}
 
@@ -400,4 +400,3 @@ func stringPtr(s string) *string {
 	}
 	return &s
 }
-

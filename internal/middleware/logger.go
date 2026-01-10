@@ -6,7 +6,7 @@ import (
 	"github.com/gin-gonic/gin"
 	"go.uber.org/zap"
 
-	"winner-spider/internal/pkg/logger"
+	"goseed/internal/pkg/logger"
 )
 
 // Logger 返回用於記錄 HTTP 請求的 gin 中間件

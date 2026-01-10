@@ -4,9 +4,9 @@ import (
 	"github.com/gin-gonic/gin"
 	"go.uber.org/zap"
 
-	"winner-spider/internal/config"
-	"winner-spider/internal/pkg/logger"
-	"winner-spider/internal/pkg/validator"
+	"goseed/internal/config"
+	"goseed/internal/pkg/logger"
+	"goseed/internal/pkg/validator"
 )
 
 // provideConfig 加載並提供配置

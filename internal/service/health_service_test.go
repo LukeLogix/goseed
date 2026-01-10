@@ -6,7 +6,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"winner-spider/internal/config"
+	"goseed/internal/config"
 )
 
 func TestHealthService_Check(t *testing.T) {
@@ -36,12 +36,12 @@ func TestHealthService_Check(t *testing.T) {
 
 func TestHealthService_GetStatus(t *testing.T) {
 	testCases := []struct {
-		name           string
-		databaseOK     bool
+		name            string
+		databaseOK      bool
 		databaseEnabled bool
-		redisOK        bool
-		redisEnabled   bool
-		expected       string
+		redisOK         bool
+		redisEnabled    bool
+		expected        string
 	}{
 		{
 			name:            "all disabled returns ok",

@@ -5,8 +5,8 @@ import (
 	"fmt"
 	"os"
 
-	"winner-spider/internal/config"
-	"winner-spider/internal/database"
+	"goseed/internal/config"
+	"goseed/internal/database"
 )
 
 func main() {

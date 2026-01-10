@@ -11,8 +11,8 @@ import (
 
 	"golang.org/x/oauth2"
 
-	"winner-spider/internal/config"
-	"winner-spider/internal/model"
+	"goseed/internal/config"
+	"goseed/internal/model"
 )
 
 const (

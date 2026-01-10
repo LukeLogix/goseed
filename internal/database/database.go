@@ -4,8 +4,9 @@ import (
 	"database/sql"
 	"fmt"
 
+	"goseed/internal/config"
+
 	_ "github.com/go-sql-driver/mysql"
-	"winner-spider/internal/config"
 )
 
 // GetMasterDSN 返回主库的DSN连接字符串

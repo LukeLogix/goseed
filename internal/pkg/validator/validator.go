@@ -9,7 +9,7 @@ import (
 	"github.com/gin-gonic/gin/binding"
 	"github.com/go-playground/validator/v10"
 
-	"winner-spider/internal/pkg/errors"
+	"goseed/internal/pkg/errors"
 )
 
 var (

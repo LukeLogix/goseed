@@ -7,9 +7,9 @@ import (
 	"github.com/gin-gonic/gin"
 	"go.uber.org/zap"
 
-	"winner-spider/internal/dto"
-	"winner-spider/internal/pkg/errors"
-	"winner-spider/internal/pkg/logger"
+	"goseed/internal/dto"
+	"goseed/internal/pkg/errors"
+	"goseed/internal/pkg/logger"
 )
 
 // Recovery 返回用於從 panic 中恢復的 gin 中間件

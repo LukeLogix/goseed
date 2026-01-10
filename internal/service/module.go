@@ -4,8 +4,8 @@ import (
 	"go.uber.org/fx"
 	"go.uber.org/zap"
 
-	"winner-spider/internal/middleware"
-	"winner-spider/internal/pkg/token"
+	"goseed/internal/middleware"
+	"goseed/internal/pkg/token"
 )
 
 // NewTokenBlacklist creates a new token blacklist

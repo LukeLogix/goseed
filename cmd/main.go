@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"os"
 
-	"winner-spider/internal/app"
+	"goseed/internal/app"
 )
 
 // 使用方式：

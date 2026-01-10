@@ -5,8 +5,8 @@ import (
 
 	"github.com/golang-jwt/jwt/v5"
 
-	"winner-spider/internal/config"
-	"winner-spider/internal/pkg/errors"
+	"goseed/internal/config"
+	"goseed/internal/pkg/errors"
 )
 
 // TokenType represents the type of JWT token

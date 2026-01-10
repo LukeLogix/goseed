@@ -5,7 +5,7 @@ import (
 
 	"gorm.io/gorm"
 
-	"winner-spider/internal/model"
+	"goseed/internal/model"
 )
 
 // OAuthAccountRepoer defines the interface for OAuth account repository operations

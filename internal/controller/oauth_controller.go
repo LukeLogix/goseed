@@ -6,14 +6,14 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	"winner-spider/internal/config"
-	"winner-spider/internal/dto"
-	"winner-spider/internal/middleware"
-	"winner-spider/internal/model"
-	"winner-spider/internal/pkg/errors"
-	"winner-spider/internal/pkg/response"
-	"winner-spider/internal/pkg/validator"
-	"winner-spider/internal/service"
+	"goseed/internal/config"
+	"goseed/internal/dto"
+	"goseed/internal/middleware"
+	"goseed/internal/model"
+	"goseed/internal/pkg/errors"
+	"goseed/internal/pkg/response"
+	"goseed/internal/pkg/validator"
+	"goseed/internal/service"
 )
 
 // OAuthController handles OAuth endpoints

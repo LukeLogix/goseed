@@ -4,8 +4,8 @@ import (
 	"github.com/gin-gonic/gin"
 	"go.uber.org/fx"
 
-	"winner-spider/internal/controller"
-	"winner-spider/internal/middleware"
+	"goseed/internal/controller"
+	"goseed/internal/middleware"
 )
 
 // Params 路由設置的依賴參數

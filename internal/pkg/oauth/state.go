@@ -9,7 +9,7 @@ import (
 
 	"github.com/redis/go-redis/v9"
 
-	"winner-spider/internal/model"
+	"goseed/internal/model"
 )
 
 const (

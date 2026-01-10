@@ -3,8 +3,8 @@ package controller
 import (
 	"github.com/gin-gonic/gin"
 
-	"winner-spider/internal/pkg/response"
-	"winner-spider/internal/service"
+	"goseed/internal/pkg/response"
+	"goseed/internal/service"
 )
 
 // HealthController 處理健康檢查端點

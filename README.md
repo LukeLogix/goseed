@@ -25,8 +25,8 @@
 
 ```bash
 # 克隆項目
-git clone https://github.com/yourname/winner-spider.git
-cd winner-spider
+git clone https://github.com/yourname/goseed.git
+cd goseed
 
 # 安裝依賴
 go mod download

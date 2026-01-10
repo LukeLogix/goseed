@@ -8,7 +8,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"winner-spider/internal/config"
+	"goseed/internal/config"
 )
 
 func TestMain(m *testing.M) {
